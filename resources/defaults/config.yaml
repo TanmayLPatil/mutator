@@ -1,0 +1,5 @@
+# Mutator config — re-read on every click.
+rps: 5                        # max requests per second (check the program's rate rules)
+max_requests_per_click: 150   # hard cap per run; extra variants are dropped
+baseline_sends: 3             # identical sends used to learn what changes naturally (min 2)
+require_scope: true           # refuse to send unless the URL is in Burp Target > Scope

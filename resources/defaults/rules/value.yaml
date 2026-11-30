@@ -1,0 +1,24 @@
+# Mutator rule file — schema 1
+# target: selection   -> select a parameter VALUE (query, cookie, header or JSON), right-click > Mutator > Selection > value
+# For JSON, select WITH the quotes ("123") to test type changes, or inside the quotes to test string payloads.
+# Quote every value; "" means empty.
+
+target: selection
+rules:
+  - id: value-boundaries
+    note: Off-by-one, negative and huge numbers hit unvalidated ID and amount logic.
+    tags: [logic, idor]
+    action: replace_selection
+    values: ["0", "-1", "1", "99999999999", "1.5", "1e9", ""]
+
+  - id: value-type-juggle
+    note: Type confusion when the backend trusts JSON types (select the whole value incl. quotes).
+    tags: [logic, type-confusion, json]
+    action: replace_selection
+    values: ["null", "true", "false", "[]", "{}", "[{sel}]", "{\"$ne\":null}"]
+
+  - id: value-break
+    note: Quote, encoding and control-char breakers; look for errors, length changes, stack traces.
+    tags: [injection, error-disclosure]
+    action: replace_selection
+    values: ["{sel}'", "{sel}\"", "{sel}\\", "{sel}%00", "{sel}%0d%0a", "{sel}{sel}", "{sel}%2525"]

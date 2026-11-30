@@ -1,0 +1,11 @@
+build/
+out/
+.gradle/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

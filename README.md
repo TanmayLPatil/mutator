@@ -1,0 +1,40 @@
+# Mutator v0.1 (Burp Suite Extension)
+
+Right-click a request, fire your own YAML rulebook at one insertion point, and read only the responses that differ from baseline.
+
+## Install
+1. Download `mutator-0.1.0.jar` from [Releases](../../releases) (verify with `sha256sum` if desired).
+2. In Burp Suite: **Extensions > Installed > Add > Extension type: Java** > select `mutator-0.1.0.jar`.
+3. First load creates your local rulebook without overwriting future edits:
+   - **Windows:** `%USERPROFILE%\.mutator\`
+   - **Linux / macOS:** `~/.mutator/`
+
+   Inside are `config.yaml` and `rules/` (`method.yaml`, `path.yaml`, `value.yaml`). Both are re-read on every click—no extension reload needed.
+
+## Use
+1. Add the target to **Target > Scope** (Mutator refuses out-of-scope URLs by default).
+2. In Repeater or Proxy, right-click > **Extensions > Mutator**:
+   - **Method**: runs every `target: method` rule file.
+     *(Heads-up: default `method.yaml` includes `PUT`, `PATCH`, `DELETE`, `MOVE`, and `CONNECT`—avoid running it blindly on destructive endpoints.)*
+   - **Selection > path / value / ...**: highlight text in the request first (a path segment, parameter value, or header value) and run that file's templates on the selection.
+3. Open the **Mutator** tab:
+   - `BASE` = original request sent `baseline_sends` times (default 3). `same` = matches baseline shape. `DIFF` = investigate. `ERR` = no response.
+   - **Bold dark-orange** = a `DIFF` whose response shape appeared only once (`Size = 1`, rarest—look first).
+   - Tick **Diffs only**, click a row to inspect request/response, right-click > **Send to Repeater**.
+
+## How "different" is decided
+Baseline sends teach Mutator which parts of a response vary naturally. Those parts are masked before hashing:
+- Token positions (or dynamic tokens) that changed between baselines (request IDs, timestamps, CSRF tokens)
+- UUIDs, long hex strings, long base64-like tokens, ISO timestamps, 9+ digit numbers
+- The payload itself when reflected (raw, URL-encoded `+` and `%20`, HTML-escaped, and JSON-escaped)
+
+Shape = `status | content-type | normalized Location | Allow | WWW-Authenticate/Set-Cookie flags | masked-body SHA-1`.
+
+## Rule schema (`schema 1`)
+```yaml
+target: method | selection
+rules:
+  - id: unique-name
+    note: why it works        # you will forget; write it down
+    tags: [403-bypass, authz] # reserved for hit-rate stats in a later version
+    action: ...               # see below

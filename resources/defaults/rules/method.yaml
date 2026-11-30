@@ -1,0 +1,42 @@
+# WARNING: Sends PUT, PATCH, DELETE, MOVE, and CONNECT. Use with care on state-changing endpoints.
+
+# Mutator rule file — schema 1
+# target: method      -> used by right-click > Mutator > Method
+# Actions for target method:
+#   set_method       values: [verbs]                       -> replace the request method
+#   override_header  headers: [names], values: [verbs],    -> add a method-override header
+#                    with_method: [verbs] (optional; default = original method)
+#   add_query_param  names: [params], values: [verbs],     -> add ?name=value
+#                    with_method: [verbs] (optional)
+# Every rule: id (unique), note (why it works), tags (free text, for later hit-rate stats).
+# Edits apply on the next click. No restart.
+
+target: method
+rules:
+  - id: verb-swap
+    note: Routes and authz middleware are often bound per verb. HEAD/OPTIONS frequently skip auth; PUT/DELETE may be wired but undocumented.
+    tags: [authz, 405-bypass, hidden-functionality]
+    action: set_method
+    values: [GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, TRACE, CONNECT, PROPFIND, PROPPATCH, MKCOL, COPY, MOVE, LOCK, UNLOCK, SEARCH, TRACK, DEBUG, FOO]
+
+  - id: verb-case
+    note: WAFs and ACLs often match verbs case-sensitively while the framework normalises them.
+    tags: [waf-bypass, 403-bypass]
+    action: set_method
+    values: [get, post, Get, Post, pUt, dElEtE]
+
+  - id: override-header
+    note: Frameworks (Express method-override, Symfony, ASP.NET, many gateways) honour these headers, so a filter sees POST/GET while the app runs DELETE/PUT.
+    tags: [authz, 403-bypass, waf-bypass]
+    action: override_header
+    with_method: [POST, GET]
+    headers: [X-HTTP-Method-Override, X-HTTP-Method, X-Method-Override]
+    values: [GET, PUT, PATCH, DELETE]
+
+  - id: method-param
+    note: Rails/Laravel/Symfony-style _method tunnelling; sometimes also read from the query string.
+    tags: [authz, 403-bypass]
+    action: add_query_param
+    with_method: [POST, GET]
+    names: [_method, method]
+    values: [PUT, PATCH, DELETE]
