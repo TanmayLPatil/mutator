@@ -15,11 +15,15 @@ Right-click a request, fire your own YAML rulebook at one insertion point, and r
 1. Add the target to **Target > Scope** (Mutator refuses out-of-scope URLs by default).
 <img width="1982" height="926" alt="ssblocked" src="https://github.com/user-attachments/assets/0fce7fbc-47ee-45e0-849a-7f197249e795" />
 
+
+
 2. In Repeater or Proxy, right-click > **Extensions > Mutator**:
    - **Method**: runs every `target: method` rule file.
      *(Heads-up: default `method.yaml` includes `PUT`, `PATCH`, `DELETE`, `MOVE`, and `CONNECT`—avoid running it blindly on destructive endpoints.)*
    - **Selection > path / value / ...**: highlight text in the request first (a path segment, parameter value, or header value) and run that file's templates on the selection.
 <img width="1974" height="919" alt="ssrightclick" src="https://github.com/user-attachments/assets/1b572133-aacd-4f32-b2c9-3bdad2ca752a" />
+
+
 
 3. Open the **Mutator** tab:
    - `BASE` = original request sent `baseline_sends` times (default 3). `same` = matches baseline shape. `DIFF` = investigate. `ERR` = no response.
